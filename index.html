@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bigfoot Hunt VR</title>
+<meta name="claude:search" content="A scary first-person Bigfoot hunting game for VR headsets, computers and phones, with co-op for up to four hunters. Start in a trailer, explore a forest with a day and night cycle, reload by hand, set bear traps, crack safes and bring down one very tough Bigfoot.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1318">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0d1318;color:#f2ead8;font:15px/1.4 system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 3px #000}
+#stats{left:14px;bottom:14px;font-size:18px}#info{font-size:13px;opacity:.85}#codes{font-size:13px;color:#ff8;white-space:pre}
+#bar{width:200px;height:12px;background:#0008;margin:4px 0}#hp{height:100%;background:#c8452f;width:100%}
+#map{right:12px;top:12px;width:190px;height:190px;border:2px solid #0007}
+#msg{left:0;right:0;top:14%;text-align:center;font-size:20px;padding:0 210px}
+#cross{left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:2px;background:#fff9}
+#boss{left:50%;top:10px;transform:translateX(-50%);text-align:center;display:none}
+#bossbar{width:260px;height:10px;background:#0008}#bosshp{height:100%;background:#d99a2b}
+#hurt{inset:0;background:#800;opacity:0}
+#scope{inset:0;display:none;background:radial-gradient(circle at center,transparent 0 36vmin,#000 36.5vmin)}
+#scope:before,#scope:after{content:"";position:absolute;left:50%;top:50%;background:#000;width:72vmin;height:1px;transform:translate(-50%,-50%)}
+#scope:after{width:1px;height:72vmin}
+#menu,#win{position:fixed;inset:0;background:#0d1318e6;overflow:auto;display:flex;padding:20px;touch-action:pan-y}
+#win{display:none;background:#0d1318c8;text-align:center}
+#card,#wincard{margin:auto;max-width:600px;text-align:center}
+h1{font-size:42px;letter-spacing:2px;color:#e7a13d;margin-bottom:6px}
+button{font:600 16px system-ui;padding:11px 20px;margin:5px;border:0;border-radius:8px;background:#e7a13d;color:#1b1206;cursor:pointer}
+button:disabled{background:#555;color:#bbb;cursor:default}
+input{font:600 18px monospace;width:110px;padding:9px;border-radius:8px;border:0;text-transform:uppercase;text-align:center;user-select:text;-webkit-user-select:text}
+#coop{margin-top:10px;border-top:1px solid #fff2;padding-top:8px}#net{min-height:22px;color:#9cd;font-size:14px}
+table{margin:12px auto;text-align:left;border-spacing:12px 2px;font-size:13px}
+#pad{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#161d1c;padding:16px;border-radius:12px;text-align:center;display:none;width:260px}
+#padentry{font:bold 34px monospace;letter-spacing:10px;color:#7f7}#padkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#padkeys button{margin:0}
+.tb{position:fixed;width:60px;height:60px;border-radius:30px;background:#0007;color:#fff;margin:0;font-size:11px;padding:0;display:none}
+@media(max-width:600px){#map{width:120px;height:120px}#msg{top:170px;padding:0 12px;font-size:16px}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="scope" class="hud"></div>
+<div id="hurt" class="hud"></div>
+<div id="cross" class="hud"></div>
+<canvas id="map" class="hud" width="256" height="256"></canvas>
+<div id="msg" class="hud"></div>
+<div id="boss" class="hud">BIGFOOT<div id="bossbar"><div id="bosshp"></div></div></div>
+<div id="stats" class="hud"><div id="codes"></div><div id="wpn"></div><div id="bar"><div id="hp"></div></div><div id="info"></div></div>
+<div id="pad"><div id="padname"></div><div id="padmsg"></div><div id="padentry"></div><div id="padkeys"></div></div>
+<button class="tb" id="tFire" style="right:18px;bottom:90px">FIRE</button>
+<button class="tb" id="tUse" style="right:92px;bottom:40px">USE</button>
+<button class="tb" id="tSwap" style="right:18px;bottom:16px">SWAP</button>
+<button class="tb" id="tReload" style="right:92px;bottom:114px">RELOAD</button>
+<button class="tb" id="tAim" style="right:18px;bottom:164px">AIM</button>
+<button class="tb" id="tTrap" style="right:92px;bottom:188px">TRAP</button>
+<div id="menu"><div id="card">
+<h1>BIGFOOT HUNT</h1>
+<p>There is only one of them. It is very hard to kill, and worse after dark. Arm yourself, find the safe codes, set traps, and end it.</p>
+<div style="margin-top:12px"><button id="playVR" disabled>Checking for VR…</button><button id="playFlat">Play on screen</button></div>
+<div id="coop">Co-op (up to 3 teammates): <button id="host">Host a team</button> <input id="code" maxlength="5" placeholder="CODE" aria-label="Team code"> <button id="join">Join</button><div id="net"></div></div>
+<table>
+<tr><th></th><th>VR controllers</th><th>Keyboard + mouse</th></tr>
+<tr><td>Move / turn</td><td>Left stick / right stick</td><td>WASD / mouse</td></tr>
+<tr><td>Fire / aim</td><td>Right trigger / look down the sights</td><td>Click / hold right button (or C)</td></tr>
+<tr><td>Reload</td><td>B, then use your left hand</td><td>R</td></tr>
+<tr><td>Use, loot, revive</td><td>Either grip</td><td>E</td></tr>
+<tr><td>Switch weapon</td><td>A or X</td><td>Q or 1–5</td></tr>
+<tr><td>Set bear trap</td><td>Right stick down</td><td>T</td></tr>
+<tr><td>Flashlight</td><td>Left trigger</td><td>F</td></tr>
+<tr><td>Run</td><td>Click left stick</td><td>Shift</td></tr>
+</table>
+</div></div>
+<div id="win"><div id="wincard"><h1>BIGFOOT IS DEAD</h1><p id="wintext"></p><button id="again">Start a new hunt</button></div></div>
+<script src="core.js"></script>
+<script src="world.js"></script>
+<script src="models.js"></script>
+<script src="game.js"></script>
+<script src="net.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
