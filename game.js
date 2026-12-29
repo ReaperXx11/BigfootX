@@ -248,6 +248,7 @@ function pressKey(k){if(!keypad)return;if(k==='X'){keypad=null;return;}
 
 /* ---------- per-frame ---------- */
 function update(dt){
+ updateLighting();
  clock+=dt;me.cool-=dt;me.rooted=Math.max(0,me.rooted-dt);muzzle=Math.max(0,muzzle-dt);recoil=Math.max(0,recoil-dt*(me.cur==='shotgun'?3.5:6));hurtFlash=Math.max(0,hurtFlash-dt);messageT-=dt;
  env.t=(env.t+dt/DAY_LENGTH*(env.night>.9?1.35:1))%1;const wasNight=env.night;updateEnv();
  if(wasNight<.5&&env.night>=.5){say('Night has fallen. Bigfoot is stronger now.',6);tone(80,60,3,.4,'sawtooth',0,300);}
