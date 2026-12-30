@@ -23,10 +23,10 @@ const WEAPONS={
  crossbow:{name:'Crossbow',dmg:130,rate:.5,range:80,clip:1,spread:.003,give:10,quiet:true},
 };
 const ORDER=Object.keys(WEAPONS);
+const ORDER=Object.keys(WEAPONS);
 const START={x:0,z:215,yaw:0};
 const me={x:START.x,z:START.z,yaw:0,pitch:0,hp:100,have:{knife:true},cur:'knife',clip:{},ammo:{},cool:0,rl:null,flash:true,down:0,rooted:0,traps:1,silver:false,looted:{},aim:false};
-const BF_BASE=3,500;
-const bf={x:-70,z:-160,yaw:0,hp:BF_BASE,max:BF_BASE,state:'roam',tx:0,tz:0,t:0,atk:0,walk:0,step:0,dead:0,howl:9,swing:0,roar:0,trapped:0,flees:0,moving:false,knock:20};
+const BF_BASE=5000;
 const codes={};            // safe index -> code the team has read
 const codeOf=[],opened=safes.map(()=>false);
 const traps=[];            // armed traps in the world {x,z,shut}
