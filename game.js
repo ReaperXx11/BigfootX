@@ -132,7 +132,7 @@ function hurt(n,why){if(me.down||over)return;me.hp-=n;hurtFlash=.7;boom(.7,500,.
  if(me.hp<=0){me.hp=0;me.down=teamSize()>1?30:7;me.rl=null;keypad=null;say(why+' took you down.'+(teamSize()>1?' A teammate can revive you.':' Waking up in the trailer…'),6);}}
 function revive(full){me.down=0;me.hp=full?100:45;if(full){me.x=START.x;me.z=START.z;}me.rooted=0;}
 function damageCreature(c,dmg){if(c.dead)return;c.hp-=dmg;if(c.type==='deer')c.state='flee',c.t=6;else c.state='hunt',c.t=8;if(c.hp<=0){c.dead=.001;c.moving=false;}}
-function damageBigfoot(dmg,head){if(bf.dead)return;const before=bf.hp;
+function damageBigfoot(dmg,head,tr){if(bf.dead)return;if(tr)bf.tracked=20;const before=bf.hp;
  bf.hp-=dmg*(1-.35*env.night)*(bf.trapped>0?1.5:1);
  if(bf.hp<=0){bf.hp=0;bf.dead=.001;bf.moving=false;event({t:'win',time:Math.round(clock-stats.start),team:teamSize()});return;}
  const third=bf.max/3;
@@ -141,7 +141,7 @@ function damageBigfoot(dmg,head){if(bf.dead)return;const before=bf.hp;
  else if(bf.state!=='flee'&&bf.state!=='charge'){bf.state='charge';bf.t=16;roar();}
 }
 /* a hit reported by any player */
-function applyHit(target,dmg,head){if(target==='bf')damageBigfoot(dmg,head);else if(creatures[target])damageCreature(creatures[target],dmg);}
+function applyHit(target,dmg,head,tr){if(target==='bf')damageBigfoot(dmg,head,tr);else if(creatures[target])damageCreature(creatures[target],dmg);}
 
 /* ---------- shooting ---------- */
 function raySphere(o,d,c,r){const x=c[0]-o[0],y=c[1]-o[1],z=c[2]-o[2],t=x*d[0]+y*d[1]+z*d[2];if(t<0)return Infinity;
@@ -166,15 +166,16 @@ function attack(o,d,hand){
  for(let p=0;p<(w.pellets||1);p++){const s=(w.spread||0)*(me.aim?.6:1),v=[d[0]+(Math.random()-.5)*s,d[1]+(Math.random()-.5)*s,d[2]+(Math.random()-.5)*s],l=Math.hypot(...v);v[0]/=l;v[1]/=l;v[2]/=l;
   let best=null,t=w.range;for(const sp of spheres){let k=raySphere(o,v,sp.c,sp.r);if(k<t){t=k;best=sp;}}
   if(!w.clip){best=null;t=w.range;for(const sp of spheres){const k=raySphere(o,v,sp.c,sp.r+.35);if(k<t){t=k;best=sp;}}}
-  for(let k=.3;k<t;k+=.3)if(blocked(o[0]+v[0]*k,o[1]+v[1]*k,o[2]+v[2]*k)){t=k;best=null;break;}
-  if(best){const h=hits[best.id]||(hits[best.id]={dmg:0,head:false});h.dmg+=w.dmg*mult*(best.head?2:1);h.head=h.head||best.head;
+    let pen=ammoType==='fmj'?1:0;
+  for(let k=.1;k<t;k+=.1)if(blocked(o[0]+v[0]*k,o[1]+v[1]*k,o[2]+v[2]*k)){if(pen>0){pen--;k+=1.2;continue;}t=k;best=null;break;}
+  if(best){const h=hits[best.id]||(hits[best.id]={dmg:0,head:false});h.dmg+=w.dmg*mult*(best.head?2:1)*(ammoType==='fmj'?1.25:.85);h.head=h.head||best.head;
    for(let i=0;i<3;i++)bits.push({x:o[0]+v[0]*t,y:o[1]+v[1]*t,z:o[2]+v[2]*t,vx:(Math.random()-.5)*3,vy:Math.random()*2.5,vz:(Math.random()-.5)*3,t:.6});}
   if(me.cur==='crossbow')arrows.push({o:[o[0],o[1],o[2]],d:v,at:0,end:t,t:8});
   else if(w.clip)tracers.push({o:[o[0]+v[0]*1.2,o[1]+v[1]*1.2,o[2]+v[2]*1.2],d:v,len:Math.max(0,t-1.2),t:.2});}
  for(const [id,h] of Object.entries(hits)){const target=id==='bf'?'bf':+id;
+   const tr=ammoType==='tracer';
   if(target==='bf'){say(h.head?'HEADSHOT!':'Hit!',1);tone(260,120,.5,.25,'sawtooth',panTo(bf.x,bf.z));}
-  if(Net.isHost())applyHit(target,h.dmg,h.head);else Net.toHost({t:'hit',id:target,dmg:h.dmg,head:h.head});}
-}
+  if(Net.isHost())applyHit(target,h.dmg,h.head,tr);else Net.toHost({t:'hit',id:target,dmg:h.dmg,head:h.head,tr});} 
 function hearShot(x,z){if(!bf.dead&&bf.state==='roam'&&Math.hypot(bf.x-x,bf.z-z)<200){bf.state='investigate';bf.tx=x;bf.tz=z;bf.t=35;}}
 
 /* ---------- reloading ----------
@@ -211,6 +212,8 @@ function reloadPrompt(){const r=me.rl;if(!r)return'';if(r.auto!==undefined)retur
  return r.w==='shotgun'?'Flick up or press B to snap it shut':'Flick or press B to close the cylinder';}
 
 /* ---------- weapons switching, items, safes, traps ---------- */
+let ammoType='fmj';
+function toggleAmmo(){ammoType=ammoType==='fmj'?'tracer':'fmj';say(ammoType==='fmj'?'FMJ rounds: more damage, punch through cover.':'Tracking rounds: hits mark Bigfoot on the map for 20 seconds.',3);}
 function cycle(){const own=ORDER.filter(k=>me.have[k]);me.cur=own[(own.indexOf(me.cur)+1)%own.length];me.rl=null;say(WEAPONS[me.cur].name,1.5);}
 function equip(k){if(me.have[k]){me.cur=k;me.rl=null;}}
 function placeTrap(){if(me.down||over)return;if(!me.traps){say('No bear traps. Find more around the map.',2);return;}
