@@ -173,7 +173,7 @@ function attack(o,d,hand){
   if(me.cur==='crossbow')arrows.push({o:[o[0],o[1],o[2]],d:v,at:0,end:t,t:8});
   else if(w.clip)tracers.push({o:[o[0]+v[0]*1.2,o[1]+v[1]*1.2,o[2]+v[2]*1.2],d:v,len:Math.max(0,t-1.2),t:.2});}
  for(const [id,h] of Object.entries(hits)){const target=id==='bf'?'bf':+id;
-    const tr=ammoType==='tracer';
+      const tr=ammoType==='tracer';
   if(target==='bf'){say(h.head?'HEADSHOT!':'Hit!',1);tone(260,120,.5,.25,'sawtooth',panTo(bf.x,bf.z));}
   if(Net.isHost())applyHit(target,h.dmg,h.head,tr);else Net.toHost({t:'hit',id:target,dmg:h.dmg,head:h.head,tr});}
 }
