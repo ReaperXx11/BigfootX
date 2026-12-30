@@ -37,7 +37,7 @@ function paintMap(c,ox,oy,size){const s=size/(HALF*2),px=x=>ox+(x+HALF)*s,pz=z=>
  c.font=`${Math.round(size/28)}px system-ui`;c.textAlign='center';
  for(const p of POIS){c.fillStyle=p.kind==='cave'?'#aaa':p.kind==='village'?'#e7b25a':'#cfd8a0';c.beginPath();c.arc(px(p.x),pz(p.z),size/60,0,7);c.fill();c.fillText(p.name,clamp(px(p.x),ox+size*.17,ox+size*.83),pz(p.z)-size/40);}
  safes.forEach((sf,i)=>{c.fillStyle=opened[i]?'#5c5':codes[i]?'#ff5':'#999';c.fillRect(px(sf.x)-3,pz(sf.z)+2,6,6);});
- c.fillStyle='#ff8a3d';for(const f of prints.slice(-25))c.fillRect(px(f.x)-1,pz(f.z)-1,3,3);
+ if(bf.tracked>0){c.fillStyle='#ff8a3d';for(const f of prints.slice(-25))c.fillRect(px(f.x)-1,pz(f.z)-1,3,3);}
  for(const p of Object.values(peers)){c.fillStyle=p.down?'#f44':'#4cf';c.beginPath();c.arc(px(p.x),pz(p.z),size/60,0,7);c.fill();}
  if(!bf.dead&&bf.tracked>0&&Math.floor(clock*3)%2===0){c.fillStyle='#f22';c.beginPath();c.arc(px(bf.x),pz(bf.z),size/40,0,7);c.fill();}
  c.save();c.translate(px(me.x),pz(me.z));c.rotate(-headYaw());c.fillStyle='#fff';c.beginPath();c.moveTo(0,-size/30);c.lineTo(size/48,size/48);c.lineTo(-size/48,size/48);c.fill();c.restore();
