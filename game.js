@@ -183,7 +183,7 @@ function hearShot(x,z){if(!bf.dead&&bf.state==='roam'&&Math.hypot(bf.x-x,bf.z-z)
 /* ---------- reloading ----------
    VR steps are physical: open, take ammo from your belt, load it, close or rack.
    Desktop plays the same steps on a timer. */
-const RL_TIME={revolver:2.2,shotgun:2,rifle:2.4,crossbow:2};
+const RL_TIME={revolver:2.2,shotgun:2,rifle:2.4,crossbow:2,m4:2.2};
 function startReload(manual){const k=me.cur,w=WEAPONS[k];if(!w.clip||me.rl||me.down)return false;
  if(me.clip[k]>=w.clip){return false;}
  if(!(me.ammo[k]>0)){say('No ammo. Search houses, caves and safes.',2.5);click();return false;}
@@ -209,7 +209,7 @@ function autoReload(dt){const r=me.rl;if(!r||r.auto===undefined)return;const tot
  if(before<.55&&f>=.55)insertAmmo();if(r.w==='rifle'&&me.rl)r.pull=f>.65?Math.sin(clamp((f-.65)/.35,0,1)*3.14):0;if(f>=1&&me.rl)finishReload();}
 function reloadPrompt(){const r=me.rl;if(!r)return'';if(r.auto!==undefined)return'Reloading…';
  if(r.stage==='string')return'Left hand: grip the string and pull it back';
- if(r.stage==='ammo')return r.hold?({revolver:'Push the speed loader into the cylinder',shotgun:'Push the shell into the breech',rifle:'Push the magazine into the rifle',crossbow:'Lay the bolt on the rail'})[r.w]:'Left hand: grip at your hip to grab '+({revolver:'a speed loader',shotgun:'a shell',rifle:'a magazine',crossbow:'a bolt'})[r.w];
+ if(r.stage==='ammo')return r.hold?({revolver:'Push the speed loader into the cylinder',shotgun:'Push the shell into the breech',rifle:'Push the magazine into the rifle',crossbow:'Lay the bolt on the rail',m4:'Push the magazine into the carbine'})[r.w]:'Left hand: grip at your hip to grab '+({revolver:'a speed loader',shotgun:'a shell',rifle:'a magazine',crossbow:'a bolt',m4:'a magazine'})[r.w];
  if(r.stage==='rack')return'Left hand: grip the bolt and pull it back';
  return r.w==='shotgun'?'Flick up or press B to snap it shut':'Flick or press B to close the cylinder';}
 
@@ -234,7 +234,7 @@ function giveAmmo(k){for(const g of ORDER)if(g!=='knife'&&me.have[g])me.ammo[g]=
 function use(){if(me.down||over)return;const t=target();if(!t)return;
  if(t.kind==='revive'){if(Net.isHost())Net.send(t.id,{t:'revive'});else Net.toHost({t:'revive',id:t.id});say('Teammate revived.',2);peers[t.id].down=0;return;}
  if(t.kind==='safe'){keypad={i:t.i,entry:'',msg:codes[t.i]?'Code: '+codes[t.i]:'Find the note with the code',place:null};click(.3);return;}
- if(t.kind==='loot'){me.looted[t.i]=true;me.hp=100;me.traps+=2;giveAmmo(1);let extra='';if(!me.silver){me.silver=true;extra=' Silver rounds: your guns hit 40% harder.';}
+if(t.kind==='loot'){me.looted[t.i]=true;if(safes[t.i].gun){me.have.m4=true;me.clip.m4=WEAPONS.m4.clip;me.ammo.m4=(me.ammo.m4||0)+60;me.cur='m4';me.rl=null;say('Gun safe: M4 carbine and 60 rounds of 5.56.',7);tone(500,1000,.5,.3,'triangle');return;}me.hp=100;me.traps+=2;giveAmmo(1);let extra='';if(!me.silver){me.silver=true;extra=' Silver rounds: your guns hit 40% harder.';}
   say('Loot: ammo, full health, 2 bear traps.'+extra,6);tone(500,1000,.5,.3,'triangle');return;}
  const it=t.it,w=WEAPONS[it.type];
  if(it.type==='note'){event({t:'code',i:it.safe});if(!Net.isHost())Net.toHost({t:'code',i:it.safe});say(`Note: safe at ${safes[it.safe].name}, code ${codeOf[it.safe]}`,6);return;}
