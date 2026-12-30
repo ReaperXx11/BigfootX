@@ -1,4 +1,3 @@
-
 "use strict";
 /* creature, hunter, weapon and prop models */
 const FUR=[.17,.11,.07],FUR2=[.24,.16,.1],SKIN=[.3,.22,.17];
