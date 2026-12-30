@@ -281,7 +281,7 @@ function frame2d(now){
    :trs(off-swing*.15-reload*.1,-.2+reload*.04,-.5+recoil*.07-swing*.2,.04+swing*.5+reload*.5,recoil*kick);
   const g=mul(world,local);drawGun(g,me.cur,me.rl);if(me.cur==='crossbow')drawDot(g);
   if(me.rl&&me.rl.stage==='ammo'&&me.rl.auto!==undefined){const f=(me.rl.auto/RL_TIME[me.rl.w]*3)%1;
-  draw({revolver:PART.loader,shotgun:PART.shell,rifle:PART.mag,crossbow:PART.bolt,m4:PART.m4mag}[me.rl.w],mul(g,trs(-.12*(1-f),-.2*(1-f),-.08)));}
+  draw({revolver:PART.loader,shotgun:PART.shell,rifle:PART.mag,crossbow:PART.bolt,m4:PART.m4mag}[me.rl.w],mul(g,trs(-.12*(1-f),-.2*(1-f),-.08)));}}
 }
 
 /* ---------- start ---------- */
