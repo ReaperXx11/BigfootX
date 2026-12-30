@@ -173,8 +173,9 @@ function attack(o,d,hand){
   if(me.cur==='crossbow')arrows.push({o:[o[0],o[1],o[2]],d:v,at:0,end:t,t:8});
   else if(w.clip)tracers.push({o:[o[0]+v[0]*1.2,o[1]+v[1]*1.2,o[2]+v[2]*1.2],d:v,len:Math.max(0,t-1.2),t:.2});}
  for(const [id,h] of Object.entries(hits)){const target=id==='bf'?'bf':+id;
+    const tr=ammoType==='tracer';
   if(target==='bf'){say(h.head?'HEADSHOT!':'Hit!',1);tone(260,120,.5,.25,'sawtooth',panTo(bf.x,bf.z));}
-  if(Net.isHost())applyHit(target,h.dmg,h.head);else Net.toHost({t:'hit',id:target,dmg:h.dmg,head:h.head});}
+  if(Net.isHost())applyHit(target,h.dmg,h.head,tr);else Net.toHost({t:'hit',id:target,dmg:h.dmg,head:h.head,tr});}
 }
 function hearShot(x,z){if(!bf.dead&&bf.state==='roam'&&Math.hypot(bf.x-x,bf.z-z)<200){bf.state='investigate';bf.tx=x;bf.tz=z;bf.t=35;}}
 
@@ -212,6 +213,8 @@ function reloadPrompt(){const r=me.rl;if(!r)return'';if(r.auto!==undefined)retur
  return r.w==='shotgun'?'Flick up or press B to snap it shut':'Flick or press B to close the cylinder';}
 
 /* ---------- weapons switching, items, safes, traps ---------- */
+let ammoType='fmj';
+function toggleAmmo(){ammoType=ammoType==='fmj'?'tracer':'fmj';say(ammoType==='fmj'?'FMJ rounds: more damage, punch through cover.':'Tracking rounds: hits mark Bigfoot on the map for 20 seconds.',3);}
 function cycle(){const own=ORDER.filter(k=>me.have[k]);me.cur=own[(own.indexOf(me.cur)+1)%own.length];me.rl=null;say(WEAPONS[me.cur].name,1.5);}
 function equip(k){if(me.have[k]){me.cur=k;me.rl=null;}}
 function placeTrap(){if(me.down||over)return;if(!me.traps){say('No bear traps. Find more around the map.',2);return;}
