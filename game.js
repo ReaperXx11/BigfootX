@@ -21,6 +21,7 @@ const WEAPONS={
  shotgun:{name:'Shotgun',dmg:17,rate:.55,range:40,clip:2,spread:.065,pellets:9,give:16},
  rifle:{name:'Scoped Rifle',dmg:95,rate:1,range:240,clip:5,spread:.001,give:20},
  crossbow:{name:'Crossbow',dmg:130,rate:.5,range:80,clip:1,spread:.003,give:10,quiet:true},
+  m4:{name:'M4 Carbine',dmg:55,rate:.09,range:200,clip:30,spread:.012,give:60},
 };
 const ORDER=Object.keys(WEAPONS);
 const START={x:0,z:215,yaw:0};
