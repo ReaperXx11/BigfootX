@@ -133,7 +133,7 @@ function hurt(n,why){if(me.down||over)return;me.hp-=n;hurtFlash=.7;boom(.7,500,.
  if(me.hp<=0){me.hp=0;me.down=teamSize()>1?30:7;me.rl=null;keypad=null;say(why+' took you down.'+(teamSize()>1?' A teammate can revive you.':' Waking up in the trailer…'),6);}}
 function revive(full){me.down=0;me.hp=full?100:45;if(full){me.x=START.x;me.z=START.z;}me.rooted=0;}
 function damageCreature(c,dmg){if(c.dead)return;c.hp-=dmg;if(c.type==='deer')c.state='flee',c.t=6;else c.state='hunt',c.t=8;if(c.hp<=0){c.dead=.001;c.moving=false;}}
-function damageBigfoot(dmg,head){if(bf.dead)return;bf.tracked=20;const before=bf.hp;
+function damageBigfoot(dmg,head,tr){if(bf.dead)return;if(tr)bf.tracked=20;const before=bf.hp;
  bf.hp-=dmg*(1-.35*env.night)*(bf.trapped>0?1.5:1);
  if(bf.hp<=0){bf.hp=0;bf.dead=.001;bf.moving=false;event({t:'win',time:Math.round(clock-stats.start),team:teamSize()});return;}
  const third=bf.max/3;
@@ -142,7 +142,7 @@ function damageBigfoot(dmg,head){if(bf.dead)return;bf.tracked=20;const before=bf
  else if(bf.state!=='flee'&&bf.state!=='charge'){bf.state='charge';bf.t=16;roar();}
 }
 /* a hit reported by any player */
-function applyHit(target,dmg,head){if(target==='bf')damageBigfoot(dmg,head);else if(creatures[target])damageCreature(creatures[target],dmg);}
+function applyHit(target,dmg,head,tr){if(target==='bf')damageBigfoot(dmg,head,tr);else if(creatures[target])damageCreature(creatures[target],dmg);}
 
 /* ---------- shooting ---------- */
 function raySphere(o,d,c,r){const x=c[0]-o[0],y=c[1]-o[1],z=c[2]-o[2],t=x*d[0]+y*d[1]+z*d[2];if(t<0)return Infinity;
