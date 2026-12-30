@@ -5,7 +5,6 @@ Here's the full **models.js** for Phase 2. Since you haven't answered the two qu
 
 This file adds a detailed M4 and includes the earlier shotgun and dead-Bigfoot fixes, so **replace the whole file** rather than editing it. Back up your current copy first.
 
-```js
 "use strict";
 /* creature, hunter, weapon and prop models */
 const FUR=[.17,.11,.07],FUR2=[.24,.16,.1],SKIN=[.3,.22,.17];
