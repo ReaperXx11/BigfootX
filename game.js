@@ -25,7 +25,7 @@ const WEAPONS={
 const ORDER=Object.keys(WEAPONS);
 const START={x:0,z:215,yaw:0};
 const me={x:START.x,z:START.z,yaw:0,pitch:0,hp:100,have:{knife:true},cur:'knife',clip:{},ammo:{},cool:0,rl:null,flash:true,down:0,rooted:0,traps:1,silver:false,looted:{},aim:false};
-const BF_BASE=3200;
+const BF_BASE=5000;
 const bf={x:-70,z:-160,yaw:0,hp:BF_BASE,max:BF_BASE,state:'roam',tx:0,tz:0,t:0,atk:0,walk:0,step:0,dead:0,howl:9,swing:0,roar:0,trapped:0,flees:0,moving:false,knock:20};
 const codes={};            // safe index -> code the team has read
 const codeOf=[],opened=safes.map(()=>false);
@@ -88,6 +88,7 @@ function pickTarget(){const list=players().filter(p=>!p.down),q=list[Math.random
  else{const r=env.night>.5?45:120;bf.tx=clamp(q.x+(Math.random()-.5)*r,-260,260);bf.tz=clamp(q.z+(Math.random()-.5)*r,-260,260);}}
 function updateBigfoot(dt){
  bf.swing=Math.max(0,bf.swing-dt);bf.roar=Math.max(0,bf.roar-dt);
+  bf.tracked=Math.max(0,(bf.tracked||0)-dt);
  if(bf.dead){bf.dead+=dt;bf.moving=false;return;}
  const n=env.night,[p,d]=nearestPlayer(bf.x,bf.z),team=teamSize(),rage=bf.hp<bf.max*.25;
  bf.t-=dt;bf.atk-=dt;bf.howl-=dt;bf.knock-=dt;
@@ -104,7 +105,7 @@ function updateBigfoot(dt){
  else if(bf.state==='stalk'&&p){speed=d>24?2.4:1.1;gx=p.x;gz=p.z;if(d<14+n*6||bf.t<0){bf.state='charge';bf.t=16;roar();}if(d>sense+25){bf.state='roam';bf.t=0;}}
  else if(bf.state==='charge'&&p){speed=(5.3+n*1.5+(rage?.6:0))*(1+(team-1)*.04);gx=p.x;gz=p.z;
   if(d<2.5){speed=0;if(bf.atk<0){bf.atk=(rage?1.1:1.5)-(team-1)*.1;bf.swing=.6;hurtPlayer(p.id,(22+(team-1)*3)*(1+n*.8),'Bigfoot');}}if(d>60||bf.t<0){bf.state='roam';bf.t=0;}}
- else if(bf.state==='flee'){speed=7.6;gx=bf.tx;gz=bf.tz;if(bf.t<0||Math.hypot(bf.tx-bf.x,bf.tz-bf.z)<5){bf.state='roam';bf.t=0;bf.hp=Math.min(bf.max,bf.hp+bf.max*.03);}}
+ else if(bf.state==='flee'){speed=10.5;gx=bf.tx;gz=bf.tz;if(bf.t<0||Math.hypot(bf.tx-bf.x,bf.tz-bf.z)<5){bf.state='roam';bf.t=0;bf.hp=Math.min(bf.max,bf.hp+bf.max*.03);}}
  else{bf.state='roam';}
  const moved=stepToward(bf,gx,gz,speed,.7,dt);bf.step+=moved;
  if(bf.step>1.6){bf.step=0;event({t:'step',x:bf.x,z:bf.z,yaw:bf.yaw});}
@@ -132,7 +133,7 @@ function hurt(n,why){if(me.down||over)return;me.hp-=n;hurtFlash=.7;boom(.7,500,.
  if(me.hp<=0){me.hp=0;me.down=teamSize()>1?30:7;me.rl=null;keypad=null;say(why+' took you down.'+(teamSize()>1?' A teammate can revive you.':' Waking up in the trailer…'),6);}}
 function revive(full){me.down=0;me.hp=full?100:45;if(full){me.x=START.x;me.z=START.z;}me.rooted=0;}
 function damageCreature(c,dmg){if(c.dead)return;c.hp-=dmg;if(c.type==='deer')c.state='flee',c.t=6;else c.state='hunt',c.t=8;if(c.hp<=0){c.dead=.001;c.moving=false;}}
-function damageBigfoot(dmg,head){if(bf.dead)return;const before=bf.hp;
+function damageBigfoot(dmg,head){if(bf.dead)return;bf.tracked=20;const before=bf.hp;
  bf.hp-=dmg*(1-.35*env.night)*(bf.trapped>0?1.5:1);
  if(bf.hp<=0){bf.hp=0;bf.dead=.001;bf.moving=false;event({t:'win',time:Math.round(clock-stats.start),team:teamSize()});return;}
  const third=bf.max/3;
@@ -170,7 +171,7 @@ function attack(o,d,hand){
   if(best){const h=hits[best.id]||(hits[best.id]={dmg:0,head:false});h.dmg+=w.dmg*mult*(best.head?2:1);h.head=h.head||best.head;
    for(let i=0;i<3;i++)bits.push({x:o[0]+v[0]*t,y:o[1]+v[1]*t,z:o[2]+v[2]*t,vx:(Math.random()-.5)*3,vy:Math.random()*2.5,vz:(Math.random()-.5)*3,t:.6});}
   if(me.cur==='crossbow')arrows.push({o:[o[0],o[1],o[2]],d:v,at:0,end:t,t:8});
-  else if(w.clip)tracers.push({o:[o[0]+v[0]*1.2,o[1]+v[1]*1.2,o[2]+v[2]*1.2],d:v,len:Math.max(0,t-1.2),t:.05});}
+  else if(w.clip)tracers.push({o:[o[0]+v[0]*1.2,o[1]+v[1]*1.2,o[2]+v[2]*1.2],d:v,len:Math.max(0,t-1.2),t:.2});}
  for(const [id,h] of Object.entries(hits)){const target=id==='bf'?'bf':+id;
   if(target==='bf'){say(h.head?'HEADSHOT!':'Hit!',1);tone(260,120,.5,.25,'sawtooth',panTo(bf.x,bf.z));}
   if(Net.isHost())applyHit(target,h.dmg,h.head);else Net.toHost({t:'hit',id:target,dmg:h.dmg,head:h.head});}
