@@ -38,7 +38,7 @@ const Net=(()=>{
  function takePose(p,m){p.tx=num(m.x);p.tz=num(m.z);p.yaw=num(m.yaw);p.w=WEAPONS[m.w]?m.w:'knife';p.down=m.down?1:0;p.hp=num(m.hp);p.hands=m.hands||null;}
  function fromClient(id,m){if(!m||!peers[id])return;
   if(m.t==='p'){takePose(peers[id],m);peers[id].x=peers[id].tx;peers[id].z=peers[id].tz;}
-  else if(m.t==='hit')applyHit(m.id,clamp(num(m.dmg),0,500),!!m.head);
+  else if(m.t==='hit')applyHit(m.id,clamp(num(m.dmg),0,500),!!m.head,!!m.tr);
   else if(m.t==='shot'){hearShot(peers[id].x,peers[id].z);remoteShot(peers[id],m.w);broadcast({t:'shot',id,w:m.w},id);}
   else if(m.t==='trap')addTrap(num(m.x),num(m.z));
   else if(m.t==='snap'){const t=traps.find(t=>!t.shut&&Math.hypot(t.x-m.x,t.z-m.z)<1);if(t)t.shut=12;}
