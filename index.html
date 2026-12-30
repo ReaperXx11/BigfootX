@@ -73,6 +73,7 @@ table{margin:12px auto;text-align:left;border-spacing:12px 2px;font-size:13px}
 </table>
 </div></div>
 <div id="win"><div id="wincard"><h1>BIGFOOT IS DEAD</h1><p id="wintext"></p><button id="again">Start a new hunt</button></div></div>
+ <script>addEventListener('error',e=>{const p=document.createElement('p');p.style.color='#f66';p.textContent=(e.message||'Could not load a file')+(e.filename?' | '+e.filename.split('/').pop()+' line '+e.lineno:'');document.getElementById('card').prepend(p);},true);</script> 
 <script src="core.js"></script>
 <script src="world.js"></script>
 <script src="models.js"></script>
