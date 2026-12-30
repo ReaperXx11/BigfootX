@@ -104,7 +104,7 @@ function updateBigfoot(dt){
  else if(bf.state==='stalk'&&p){speed=d>24?2.4:1.1;gx=p.x;gz=p.z;if(d<14+n*6||bf.t<0){bf.state='charge';bf.t=16;roar();}if(d>sense+25){bf.state='roam';bf.t=0;}}
  else if(bf.state==='charge'&&p){speed=(5.3+n*1.5+(rage?.6:0))*(1+(team-1)*.04);gx=p.x;gz=p.z;
   if(d<2.5){speed=0;if(bf.atk<0){bf.atk=(rage?1.1:1.5)-(team-1)*.1;bf.swing=.6;hurtPlayer(p.id,(22+(team-1)*3)*(1+n*.8),'Bigfoot');}}if(d>60||bf.t<0){bf.state='roam';bf.t=0;}}
- else if(bf.state==='flee'){speed=7.6;gx=bf.tx;gz=bf.tz;if(bf.t<0||Math.hypot(bf.tx-bf.x,bf.tz-bf.z)<5){bf.state='roam';bf.t=0;bf.hp=Math.min(bf.max,bf.hp+bf.max*.03);}}
+ else if(bf.state==='flee'){speed=10.5;gx=bf.tx;gz=bf.tz;if(bf.t<0||Math.hypot(bf.tx-bf.x,bf.tz-bf.z)<5){bf.state='roam';bf.t=0;bf.hp=Math.min(bf.max,bf.hp+bf.max*.03);}}
  else{bf.state='roam';}
  const moved=stepToward(bf,gx,gz,speed,.7,dt);bf.step+=moved;
  if(bf.step>1.6){bf.step=0;event({t:'step',x:bf.x,z:bf.z,yaw:bf.yaw});}
@@ -170,7 +170,7 @@ function attack(o,d,hand){
   if(best){const h=hits[best.id]||(hits[best.id]={dmg:0,head:false});h.dmg+=w.dmg*mult*(best.head?2:1);h.head=h.head||best.head;
    for(let i=0;i<3;i++)bits.push({x:o[0]+v[0]*t,y:o[1]+v[1]*t,z:o[2]+v[2]*t,vx:(Math.random()-.5)*3,vy:Math.random()*2.5,vz:(Math.random()-.5)*3,t:.6});}
   if(me.cur==='crossbow')arrows.push({o:[o[0],o[1],o[2]],d:v,at:0,end:t,t:8});
-  else if(w.clip)tracers.push({o:[o[0]+v[0]*1.2,o[1]+v[1]*1.2,o[2]+v[2]*1.2],d:v,len:Math.max(0,t-1.2),t:.05});}
+  else if(w.clip)tracers.push({o:[o[0]+v[0]*1.2,o[1]+v[1]*1.2,o[2]+v[2]*1.2],d:v,len:Math.max(0,t-1.2),t:.2});}
  for(const [id,h] of Object.entries(hits)){const target=id==='bf'?'bf':+id;
   if(target==='bf'){say(h.head?'HEADSHOT!':'Hit!',1);tone(260,120,.5,.25,'sawtooth',panTo(bf.x,bf.z));}
   if(Net.isHost())applyHit(target,h.dmg,h.head);else Net.toHost({t:'hit',id:target,dmg:h.dmg,head:h.head});}
