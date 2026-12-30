@@ -111,6 +111,7 @@ function drawGun(g,k,rl){draw(WM[k],g);const st=rl&&rl.stage;
  if(k==='shotgun'){const open=rl?.75:0,brk=mul(g,mul(trs(0,.01,-.15,0,-open),trs(0,-.01,.15)));draw(PART.barrels,brk);
   if(rl)for(let i=0;i<me.clip.shotgun;i++)draw(PART.shell,mul(brk,trs(i?.017:-.017,.04,-.14)));}
  if(k==='revolver')draw(PART.cylinder,mul(g,rl?trs(-.055,.0,-.07):trs(0,.028,-.07)));
+ if(k==='m4'){if(!rl||st!=='ammo')draw(PART.m4mag,mul(g,trs(0,-.13,-.02)));}
  if(k==='rifle'){if(!rl||st!=='ammo')draw(PART.mag,mul(g,trs(0,-.045,-.1)));
   draw(PART.handle,mul(g,trs(.015,.045,-.01+(st==='rack'||rl?rl.pull*.08:0))));}
  if(k==='crossbow'){const pull=rl?rl.pull:1,z=-.2+pull*.18;
@@ -158,7 +159,7 @@ function vrReload(dt,L,R,gripL,gripHit,headPos){
  const belt=lp[1]<headPos[1]-.5&&Math.hypot(lp[0]-headPos[0],lp[2]-headPos[2])<.55;
  if(r.stage==='ammo'){
   if(!r.hold&&gripHit&&belt){r.hold=true;click(.3,1200);L.pulse(.4,40);return true;}
-  if(r.hold){const port={revolver:[-.055,0,-.07],shotgun:[0,.03,-.13],rifle:[0,-.05,-.1],crossbow:[0,.05,-.15]}[r.w];
+  if(r.hold){const port={revolver:[-.055,0,-.07],shotgun:[0,.03,-.13],rifle:[0,-.05,-.1],crossbow:[0,.05,-.15],m4:[0,-.13,-.02]}[r.w];
    if(dist3(lp,xf(g,port))<.13){insertAmmo();L.pulse(.8,60);R.pulse(.5,40);}
    else if(!gripL)r.hold=false;return true;}}
  else if(r.stage==='rack'||r.stage==='string'){const rack=r.stage==='rack';
@@ -231,7 +232,7 @@ function xrFrame(time,frame){
    drawGun(g,me.cur,me.rl);if(me.cur==='crossbow')drawDot(g);
    if(me.cur==='rifle'&&!me.rl)panel(vp,mul(g,trs(0,SIGHT.rifle,-.022)),scopeTex,.064,.064,true);}
   if(lh){
-   const r=me.rl;if(r&&r.hold&&r.stage==='ammo')draw({revolver:PART.loader,shotgun:PART.shell,rifle:PART.mag,crossbow:PART.bolt}[r.w],lh.grip);
+   const r=me.rl;if(r&&r.hold&&r.stage==='ammo')draw({revolver:PART.loader,shotgun:PART.shell,rifle:PART.mag,crossbow:PART.bolt,m4:PART.m4mag}[r.w],lh.grip);
    else draw(HUNTER.hand,mul(lh.grip,trs(0,-.01,.03)));
    panel(vp,mul(lh.grip,trs(-.04,.14,.02,0,-.75)),wrist.t,.17,.252);}
   if(!keypad){gl.disable(gl.DEPTH_TEST);panel(vp,mul(hw,trs(0,-.24,-1.3)),msgP.t,1.1,.1375);gl.enable(gl.DEPTH_TEST);}
@@ -280,7 +281,7 @@ function frame2d(now){
    :trs(off-swing*.15-reload*.1,-.2+reload*.04,-.5+recoil*.07-swing*.2,.04+swing*.5+reload*.5,recoil*kick);
   const g=mul(world,local);drawGun(g,me.cur,me.rl);if(me.cur==='crossbow')drawDot(g);
   if(me.rl&&me.rl.stage==='ammo'&&me.rl.auto!==undefined){const f=(me.rl.auto/RL_TIME[me.rl.w]*3)%1;
-   draw({revolver:PART.loader,shotgun:PART.shell,rifle:PART.mag,crossbow:PART.bolt}[me.rl.w],mul(g,trs(-.12*(1-f),-.2*(1-f),-.08)));}}
+  draw({revolver:PART.loader,shotgun:PART.shell,rifle:PART.mag,crossbow:PART.bolt,m4:PART.m4mag}[me.rl.w],mul(g,trs(-.12*(1-f),-.2*(1-f),-.08)));}
 }
 
 /* ---------- start ---------- */
