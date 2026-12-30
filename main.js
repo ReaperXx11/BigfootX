@@ -41,7 +41,7 @@ function paintMap(c,ox,oy,size){const s=size/(HALF*2),px=x=>ox+(x+HALF)*s,pz=z=>
  for(const p of Object.values(peers)){c.fillStyle=p.down?'#f44':'#4cf';c.beginPath();c.arc(px(p.x),pz(p.z),size/60,0,7);c.fill();}
  c.save();c.translate(px(me.x),pz(me.z));c.rotate(-headYaw());c.fillStyle='#fff';c.beginPath();c.moveTo(0,-size/30);c.lineTo(size/48,size/48);c.lineTo(-size/48,size/48);c.fill();c.restore();
  c.fillStyle='#fff';c.fillText('N',ox+size/2,oy+size/20);}
-function weaponLine(){const w=WEAPONS[me.cur];return w.name+(w.clip?`  ${me.clip[me.cur]} / ${me.ammo[me.cur]}`:'');}
+function weaponLine(){const w=WEAPONS[me.cur];return w.name+(w.clip?`  ${me.clip[me.cur]} / ${me.ammo[me.cur]}  ${ammoType==='fmj'?'FMJ':'Tracer'}`:'');}
 const infoLine=()=>`${clockText()}   Traps: ${me.traps}${me.silver?'   Silver':''}${teamSize()>1?'   Team '+teamSize()+'/4':''}`;
 const codeLines=()=>Object.keys(codes).filter(i=>!opened[i]).map(i=>`${safes[i].name}: ${codes[i]}`);
 function prompt2(){const r=reloadPrompt();if(r)return r;const t=target();return t?(inVR()?'Squeeze grip':'Press E')+' to '+t.label:'';}
@@ -127,7 +127,7 @@ const touch={move:null,look:null,mx:0,my:0},isTouch=matchMedia('(pointer:coarse)
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(!playing||xr||e.repeat)return;
  if(keypad){const d=e.key;if(/^[0-9]$/.test(d))pressKey(d);else if(d==='Backspace')pressKey('⌫');else if(d==='Escape'||e.code==='KeyE')pressKey('X');else if(d==='Enter')pressKey('OK');return;}
  if(e.code==='KeyE'){use();if(keypad&&document.pointerLockElement)document.exitPointerLock();}
- if(e.code==='KeyR')startReload(false);if(e.code==='KeyQ')cycle();if(e.code==='KeyF')me.flash=!me.flash;if(e.code==='KeyT')placeTrap();if(e.code==='KeyC')me.aim=!me.aim;
+ if(e.code==='KeyR')startReload(false);if(e.code==='KeyQ')cycle();if(e.code==='KeyF')me.flash=!me.flash;if(e.code==='KeyT')placeTrap();if(e.code==='KeyG')toggleAmmo();if(e.code==='KeyC')me.aim=!me.aim;
  if(/^Digit[1-5]$/.test(e.code))equip(ORDER[+e.code[5]-1]);
  if(e.code==='Escape'&&!document.pointerLockElement){playing=false;$('menu').style.display='flex';$('playFlat').textContent='Resume';}});
 addEventListener('keyup',e=>keys[e.code]=false);
@@ -194,7 +194,7 @@ function xrControls(frame,dt){
   if(keypad&&m){keypadRay(m,R.hit[0]);if(R.hit[5])pressKey('X');}
   else{if(R.down(0)&&m&&!atHead(hands.right)){const sy=SIGHT[me.cur];attack(xf(m,[0,sy,-.02]),[-m[8],-m[9],-m[10]],hands.right);}
    if(R.hit[5])reloadButton();}
-  if(R.hit[1])use();if(R.hit[4])cycle();}
+  if(R.hit[1])use();if(R.hit[4])cycle();if(R.hit[3])toggleAmmo();}
  me.aim=false;
  move(moveX,moveZ,headYaw(),run,dt);
  return hands;
