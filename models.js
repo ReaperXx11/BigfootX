@@ -95,3 +95,54 @@ function drawBeast(c){const B=BEASTS[c.type],o=B.o,y=groundY(c.x,c.z),fall=c.dea
  let base=trs(c.x,y,c.z,c.yaw);if(fall)base=mul(base,mul(trs(0,o.w*fall*.9,0),rollM(1.5*fall)));
  draw(B.body,base);const sw=c.moving?Math.sin(c.walk)*.7:0;
  [[-1,-1,1],[1,-1,-1],[-1,1,-1],[1,1,1]].forEach(([sx,sz,p])=>draw(B.leg,mul(base,trs(sx*o.w*.75,o.h,sz*o.len*.68,0,sw*p))));}
+
+/* ---------- Phase 2: M4, pistol and gun safe ---------- */
+WM.m4=mk(m=>{
+ m.box(0,-.01,.02,.042,.06,.2,DARK);           // lower receiver
+ m.box(0,.05,0,.04,.05,.2,DARK);               // upper receiver
+ m.box(0,.09,.02,.012,.025,.14,DARK);          // carry handle
+ for(let i=0;i<5;i++)m.box(0,.082,-.06-i*.05,.024,.008,.035,[.14,.14,.14]); // top rail
+ m.box(0,-.01,-.2,.05,.055,.3,DARK);           // handguard
+ m.box(0,.02,-.42,.016,.016,.34,STEEL);        // barrel
+ m.box(0,.02,-.6,.024,.024,.05,DARK);          // flash hider
+ m.box(0,-.01,.24,.034,.05,.12,DARK);          // buffer tube
+ m.box(0,-.005,.36,.034,.06,.1,DARK);          // stock
+ m.box(0,-.06,-.02,.036,.1,.05,DARK);          // pistol grip
+ m.box(0,-.13,-.06,.036,.13,.05,[.1,.1,.09]);  // magazine
+ m.box(0,.095,.1,.022,.022,.01,DARK);          // rear aperture
+ m.box(0,.07,-.55,.006,.035,.008,DARK);        // front post
+});
+SIGHT.m4=.09;
+
+WM.pistol=mk(m=>{
+ m.box(0,-.05,.03,.032,.1,.05,DARK);           // grip
+ m.box(0,.005,0,.034,.04,.13,[.14,.14,.15]);   // slide
+ m.box(0,0,-.14,.02,.02,.04,STEEL);            // barrel tip
+ m.box(0,-.035,-.01,.01,.025,.05,DARK);        // trigger guard
+ irons(m,.03,.05,-.13,.02);
+});
+SIGHT.pistol=.03;
+
+PART.m4mag=mk(m=>{m.box(0,0,0,.036,.13,.05,[.1,.1,.09]);});
+
+const gunSafeM=mk(m=>{
+ m.box(0,1,0,1,2,.85,[.1,.13,.11]);            // body
+ m.box(0,1,.44,.94,1.9,.04,[.17,.21,.19]);     // closed door
+ m.box(0,2.02,0,1.02,.06,.87,[.55,.4,.15]);    // gold top trim
+ m.box(0,.02,0,1.02,.05,.87,[.05,.05,.05]);    // base
+ m.box(-.46,1,.46,.05,1.9,.04,STEEL);          // hinges
+ m.box(.3,1.05,.5,.1,.3,.04,STEEL);            // handle
+ m.box(.1,1.6,.49,.14,.2,.03,[.05,.05,.05]);   // keypad
+ m.box(.1,1.72,.5,.1,.03,.01,[1,.15,.1],2);    // keypad light
+});
+const gunSafeOpenM=mk(m=>{
+ m.box(0,1,0,1,2,.85,[.1,.13,.11]);            // body
+ m.box(0,1,-.4,.9,1.9,.04,[.03,.03,.03]);      // inner back wall
+ m.box(0,.7,-.2,.9,.04,.5,[.2,.2,.2]);         // shelves
+ m.box(0,1.4,-.2,.9,.04,.5,[.2,.2,.2]);
+ m.box(-.15,.78,-.2,.05,.07,.8,DARK);          // rifles on shelves
+ m.box(.15,1.48,-.2,.05,.07,.8,DARK);
+ m.box(0,2.02,0,1.02,.06,.87,[.55,.4,.15]);    // gold top trim
+ m.box(0,.02,0,1.02,.05,.87,[.05,.05,.05]);    // base
+ m.box(-.49,1,.89,.05,1.9,.9,[.17,.21,.19]);   // door, swung open
+});
