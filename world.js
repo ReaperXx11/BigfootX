@@ -173,6 +173,8 @@ function buildWorld(){
    m.box(x,y+25,z,.6,.6,.6,[1,.1,.1],2);house(x+9,z+3,7,6,3,[.36,.38,.38],[.14,.15,.2]);safes.push({x:x+10.5,z:z+4.5,name:p.name});}
  }
  for(const s of safes){s.y=groundY(s.x,s.z);addOb({x:s.x,z:s.z,r:.55,top:s.y+1});}
+  safes.push({x:-197,z:-108,name:'Hermit Gun Safe',gun:true});
+ safes.push({x:118,z:150,name:'Trapper Gun Safe',gun:true});
  addItem('shotgun',-172,62,.9);addItem('rifle',189,-71);addItem('crossbow',110,141);addItem('rifle',-205,-119);
  addItem('shotgun',100,-212);addItem('crossbow',20,13);
  for(const p of POIS)if(p.kind==='cave'){const a=p.door+3.14,at=(o,r)=>[p.x+Math.sin(a+o)*r,p.z+Math.cos(a+o)*r];
