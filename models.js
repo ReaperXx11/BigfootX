@@ -122,7 +122,6 @@ function drawBeast(c){const B=BEASTS[c.type],o=B.o,y=groundY(c.x,c.z),fall=c.dea
  let base=trs(c.x,y,c.z,c.yaw);if(fall)base=mul(base,mul(trs(0,o.w*fall*.9,0),rollM(1.5*fall)));
  draw(B.body,base);const sw=c.moving?Math.sin(c.walk)*.7:0;
  [[-1,-1,1],[1,-1,-1],[-1,1,-1],[1,1,1]].forEach(([sx,sz,p])=>draw(B.leg,mul(base,trs(sx*o.w*.75,o.h,sz*o.len*.68,0,sw*p))));}
-```
 
 **What changed**
 - **M4:** added to `WM` with a stock, carry handle, handguard, flash hider, magazine and foregrip. Its sight height is in `SIGHT`.
