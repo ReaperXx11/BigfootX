@@ -1,9 +1,3 @@
-Here's the full **models.js** for Phase 2. Since you haven't answered the two questions, I've used these defaults, and we can change them later:
-
-- **Gun safes** look like a steel locker with a red stripe, so they're easy to tell apart from house safes. They hold the **M4** and **rifle**.
-- **M4** uses its own **5.56 ammo** pool, separate from the rifle.
-
-This file adds a detailed M4 and includes the earlier shotgun and dead-Bigfoot fixes, so **replace the whole file** rather than editing it. Back up your current copy first.
 
 "use strict";
 /* creature, hunter, weapon and prop models */
@@ -123,12 +117,3 @@ function drawBeast(c){const B=BEASTS[c.type],o=B.o,y=groundY(c.x,c.z),fall=c.dea
  draw(B.body,base);const sw=c.moving?Math.sin(c.walk)*.7:0;
  [[-1,-1,1],[1,-1,-1],[-1,1,-1],[1,1,1]].forEach(([sx,sz,p])=>draw(B.leg,mul(base,trs(sx*o.w*.75,o.h,sz*o.len*.68,0,sw*p))));}
 
-**What changed**
-- **M4:** added to `WM` with a stock, carry handle, handguard, flash hider, magazine and foregrip. Its sight height is in `SIGHT`.
-- **Magazine part:** `PART.m4mag` is ready for the reload animation.
-- **Gun safe:** `PART.gunsafe` is a steel locker with a red stripe.
-- **Shotgun and dead-Bigfoot fixes:** included, so you don't need to apply them separately.
-
-**Not yet working:** the M4 won't appear in your hands or in the game until **game.js**, **world.js** and **main.js** are updated. Those come next, in that order.
-
-Test this file on its own first. Commit it, open the link in a private tab, and start the game. If the menu shows red text, send it to me.
