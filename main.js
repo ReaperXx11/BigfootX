@@ -1,4 +1,3 @@
-
 "use strict";
 /* rendering, HUD, screen + VR input */
 let playing=false,xr=null,refSpace=null,xrLast=0,snapReady=true,trapReady=true,head={x:0,y:1.6,z:0,yaw:0},localHands=null;
