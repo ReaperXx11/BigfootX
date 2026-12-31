@@ -43,7 +43,7 @@ function paintMap(c,ox,oy,size){const s=size/(HALF*2),px=x=>ox+(x+HALF)*s,pz=z=>
  c.save();c.translate(px(me.x),pz(me.z));c.rotate(-headYaw());c.fillStyle='#fff';c.beginPath();c.moveTo(0,-size/30);c.lineTo(size/48,size/48);c.lineTo(-size/48,size/48);c.fill();c.restore();
  c.fillStyle='#fff';c.fillText('N',ox+size/2,oy+size/20);}
 function weaponLine(){const w=WEAPONS[me.cur];return w.name+(w.clip?`  ${me.clip[me.cur]} / ${me.ammo[me.cur]}  ${ammoType==='fmj'?'FMJ':'Tracer'}`:'');}
-const infoLine=()=>`${clockText()}   Traps: ${me.traps}${me.silver?'   Silver':''}${teamSize()>1?'   Team '+teamSize()+'/4':''}`;
+const infoLine=()=>`${clockText()}   Traps: ${me.traps}${me.silver?'   Silver':''}${teamSize()>1?'   Team '+teamSize()+'/4':''}   GS:${safes.filter(s=>s.gun).map(s=>Math.round(Math.hypot(s.x-me.x,s.z-me.z))+'m').join(' ')}`;
 const codeLines=()=>Object.keys(codes).filter(i=>!opened[i]).map(i=>`${safes[i].name}: ${codes[i]}`);
 function prompt2(){const r=reloadPrompt();if(r)return r;const t=target();return t?(inVR()?'Squeeze grip':'Press E')+' to '+t.label:'';}
 function statusText(){if(over)return (xr?'Victory! ':'')+`You hunted down Bigfoot in ${Math.floor(over.time/60)}m ${over.time%60}s with ${over.team} hunter${over.team>1?'s':''}.`;
