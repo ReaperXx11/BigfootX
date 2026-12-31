@@ -95,7 +95,7 @@ PREC+`varying vec2 vU;uniform sampler2D uT;uniform float uScope;void main(){vec4
 const U={};for(const n of ['uVP','uM','uEye','uFP','uFD','uFlashAt','uOn','uMuzzle','uAlpha','uFog','uZen','uSun','uSunC','uAmb','uNear','uFar','uNight','uTime','uShade','uLight','uMap','uFire','uLampA','uLampB'])U[n]=gl.getUniformLocation(P,n);
 const A=['aP','aN','aC','aL'].map(n=>gl.getAttribLocation(P,n));
 const TU={vp:gl.getUniformLocation(T,'uVP'),m:gl.getUniformLocation(T,'uM'),scope:gl.getUniformLocation(T,'uScope')},TA=[gl.getAttribLocation(T,'aP'),gl.getAttribLocation(T,'aU')];
-function draw(mesh,m){gl.uniformMatrix4fv(U.uM,false,m);gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buf);
+function draw(mesh,m){if(!mesh)return;gl.uniformMatrix4fv(U.uM,false,m);gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buf);
  for(let i=0;i<4;i++){gl.enableVertexAttribArray(A[i]);gl.vertexAttribPointer(A[i],i===3?1:3,gl.FLOAT,false,40,i*12);}
  gl.drawArrays(gl.TRIANGLES,0,mesh.n);}
 
