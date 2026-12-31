@@ -89,7 +89,7 @@ function drawWorld(vp,eye,flashP,flashD,isScope){
  const seen=(x,z,r)=>Math.abs(x-eye[0])<r&&Math.abs(z-eye[2])<r;
  for(const f of prints)if(seen(f.x,f.z,45))draw(printM,trs(f.x,groundY(f.x,f.z)+.05,f.z,f.yaw,0,1.15));
  for(const t of traps)if(seen(t.x,t.z,60))draw(t.shut?MK.shut:MK.trap,trs(t.x,groundY(t.x,t.z)+.04,t.z));
- safes.forEach((s,i)=>{if(seen(s.x,s.z,120))draw(s.gun?PART.gunsafe:opened[i]?safeOpenM:safeM,trs(s.x,s.y+(s.gun?.15:0),s.z));});
+ safes.forEach((s,i)=>{if(seen(s.x,s.z,120))draw(s.gun?GUNSAFE:opened[i]?safeOpenM:safeM,trs(s.x,s.y+(s.gun?.15:0),s.z));});
  for(const it of items){if(it.taken||!seen(it.x,it.z,70))continue;const gun=!MK[it.type];
   const spin=gun||it.type==='note';
   draw(gun?WM[it.type]:MK[it.type],gun?trs(it.x,it.y+Math.sin(clock*2+it.x)*.03,it.z,clock*.8,0,1.4):trs(it.x,it.y+(spin?Math.sin(clock*2)*.03:0),it.z,spin?clock*.8:it.x));
