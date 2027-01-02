@@ -138,6 +138,8 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;fireHeld=false;});
 addEventListener('contextmenu',e=>{if(playing)e.preventDefault();});
+let everLocked=false;
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)everLocked=true;});
 canvas.addEventListener('pointerdown',e=>{if(!playing||xr)return;
  if(e.pointerType==='touch'){if(e.clientX<innerWidth*.45&&touch.move===null){touch.move=e.pointerId;touch.sx=e.clientX;touch.sy=e.clientY;}else{touch.look=e.pointerId;touch.lx=e.clientX;touch.ly=e.clientY;}return;}
  dragging=true;if(document.pointerLockElement!==canvas){try{const p=canvas.requestPointerLock();if(p)p.catch(()=>{});}catch(_){}}
